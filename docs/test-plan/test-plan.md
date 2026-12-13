@@ -6,7 +6,7 @@
 | Story | PROJECT-37 |
 | Application under test | Toolshop 5.0 (sprint5), running locally with Docker |
 | Status | Draft |
-| Last updated | 2026-12-12 |
+| Last updated | 2026-12-13 |
 
 ## 1. Introduction
 
@@ -61,7 +61,8 @@ Expected results come from the user stories in the application repository, the S
 
 - Test cases are written in docs/test-cases with IDs TC-<AREA>-<nnn>.
 - Techniques: equivalence partitioning, boundary values, negative testing, state checks.
-- Each case has a Level (API, UI, Hybrid), an Auto column and a feature ID.
+- Each case has a Level (API, UI, Hybrid), a Priority, an Auto column and a feature ID.
+- Auto is Yes by default. Auto is No only when a machine cannot judge the result (for example visual layout), and the reason is written in brackets.
 
 ### 5.3 Automation
 
@@ -79,6 +80,8 @@ Expected results come from the user stories in the application repository, the S
 | Defect candidate | FND-nn | Possible bug, not yet confirmed |
 | Observation | OBS-nn | Notable behavior, probably intended |
 | Confirmed bug | BUG-<area>-nnn | Reproduced in a fresh session and different from a stated expected result |
+
+Defect candidates are automated like any other case. The test checks the expected behavior and is marked as an expected failure in Playwright, with the FND ID in its annotation. When the candidate is confirmed, the annotation changes to the BUG ID and a bug report is written in docs/bug-reports. If it cannot be reproduced, the mark is removed and the test must pass. If a marked test passes unexpectedly, Playwright reports a failure, so the mark is reviewed.
 
 | Severity | Meaning |
 | --- | --- |
