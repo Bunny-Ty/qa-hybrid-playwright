@@ -21,7 +21,7 @@ Expected results come from the user stories in the application repository, the S
 - Verify the main customer flows: register, log in, find a product, add it to the cart, check out.
 - Verify that the UI and the API agree on the same data (products, prices, cart contents, orders).
 - Use the API to prepare test data, so that UI tests stay short and independent.
-- Build an automated suite that reuses the page object structure of the A1 project and runs in CI.
+- Build an automated suite with page objects for the UI and a small API client, and run it in CI.
 
 ## 3. Scope
 
