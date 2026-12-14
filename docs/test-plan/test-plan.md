@@ -143,6 +143,7 @@ Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 
 | FND-09 | FT-05 | An invalid card holder name (`Test123`) shows an empty error box | The box explains what is wrong |
 | FND-10 | FT-05 | A 17-character gift card number is accepted and the payment succeeds; a 15-character number is rejected | Exactly 16 characters are required |
 | FND-11 | FT-05 | After a guest checkout in the same browser session, an order placed by a logged-in customer is sent as a guest order (POST guest) and is missing from Invoices (INV-2026000019). Session storage still holds `guestCheckout`. After closing and reopening the browser, the order appears in Invoices (INV-2026000020) | An order from a logged-in customer is saved to the customer's account |
+| FND-12 | FT-01 | The API accepts a postal code in the wrong format for the country: POST /users/register with country NL and postal code `1011` returns 201 (found while automating TC-REG-020, 2026-12-14) | The API rejects it with 422 and the message "The postal code format is not valid for the selected country." |
 
 ### 10.2 Observations
 
@@ -155,7 +156,7 @@ Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 
 
 ### 10.3 Items to verify again
 
-- Reproduce FND-01 to FND-11 in a fresh browser session and note the date.
+- Reproduce FND-01 to FND-12 in a fresh browser session and note the date.
 - FND-03: find the real upper age limit (the source code suggests the limits may be added together).
 - FND-11: check whether a new tab is enough to clear the guest checkout data, or whether the whole browser must be closed.
 - Whether Bank transfer, Credit card and Gift card orders are saved correctly in Invoices when no guest checkout was started.
