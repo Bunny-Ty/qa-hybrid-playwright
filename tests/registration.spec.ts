@@ -234,11 +234,10 @@ test.describe('Registration', () => {
 
     await registerPage.open();
     await registerPage.fillForm(shortPostalCode, false);
+    const registration = page.waitForResponse((response) => response.url().endsWith('/users/register') && response.request().method() === 'POST');
     await registerPage.submit();
-    await page.waitForLoadState('networkidle');
 
-    const login = await api.post('/users/login', { email: shortPostalCode.email, password: shortPostalCode.password });
-    expect(login.status(), 'the customer must not be created').toBe(401);
+    expect((await registration).status(), 'the customer must not be created').not.toBe(201);
   });
 
     test('TC-REG-020: The postal code format follows the selected country', { tag: '@regression' }, async ({ api }) => {

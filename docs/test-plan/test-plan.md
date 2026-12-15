@@ -70,7 +70,7 @@ Expected results come from the user stories in the application repository, the S
 - Test names follow "TC-<AREA>-<nnn>: description", tagged @smoke (critical path) or @regression (full suite).
 - Each test is independent and does not rely on data left by another test.
 - Tests read product data at run time and check relationships, not hard-coded values.
-- No fixed waits: use Playwright auto-waiting and web-first assertions.
+- No fixed waits: use Playwright auto-waiting and web-first assertions. The only exception is a one-second wait before the second Confirm in checkout (see OBS-06), because the page gives no signal that it is ready.
 - Reporting: Playwright HTML report, published from CI.
 
 ### 5.4 Defect handling
@@ -116,7 +116,8 @@ Defect candidates are automated like any other case. The test checks the expecte
 | The API returned HTTP 500 on first setup because laravel.log was owned by root | Run chown -R www-data:www-data storage as root after seeding |
 | Swagger selects the public server by default | Select the local server before sending requests |
 | Prebuilt images can change over time | Record the date of each result |
-| Guest checkout data stays in the browser session after login, so later orders are saved as guest orders | Use a new browser context for every test, and do not mix guest and logged-in checkout in one context |
+| Guest checkout data stays in the browser session after login, so later orders are saved as guest orders | Use a new browser context for every test, and do not mix guest and logged-in checkout in one context (only TC-CHK-016 does, on purpose, to test FND-11) |
+| Orders reduce the stock, so a product can sell out after many runs | Tests pick a product that is in stock at run time; reseed the database if no product is left |
 
 ## 9. Entry and Exit Criteria
 
@@ -140,10 +141,12 @@ Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 
 | FND-06 | FT-03 | Searching for special characters (for example `!!`) gives no response: no result list, no "0 products" message, and the list does not change | A clear result or a "no products found" message |
 | FND-07 | FT-03 | On page 5, after a sort change, the list returns to page 1 but the pagination still marks page 5 as selected (confirmed for the sort change on 2026-12-15; a filter change was not checked) | The pagination marks the page that the list shows |
 | FND-08 | FT-04 | Adding 99 items, then one more from the product page, makes the cart 100 with no message; the product page limits the quantity to 99 | The limit of 99 holds on every path |
-| FND-09 | FT-05 | An invalid card holder name (`Test123`) shows an empty error box | The box explains what is wrong |
-| FND-10 | FT-05 | A 17-character gift card number is accepted and the payment succeeds; a 15-character number is rejected | Exactly 16 characters are required |
+| FND-09 | FT-05 | An invalid card holder name (`Test123`) disables Confirm and shows an empty red error box | The box explains what is wrong |
+| FND-10 | FT-05 | The page cuts a 17-character gift card number to 16 and the payment succeeds; a 15-character number is rejected; the API rejects 17 characters with 422 | Exactly 16 characters are required, so 17 characters are rejected instead of cut |
 | FND-11 | FT-05 | After a guest checkout in the same browser session, an order placed by a logged-in customer is sent as a guest order (POST guest) and is missing from Invoices (INV-2026000019). Session storage still holds `guestCheckout`. After closing and reopening the browser, the order appears in Invoices (INV-2026000020) | An order from a logged-in customer is saved to the customer's account |
 | FND-12 | FT-01 | The API accepts a postal code in the wrong format for the country: POST /users/register with country NL and postal code `1011` returns 201 (found while automating TC-REG-020, 2026-12-14) | The API rejects it with 422 and the message "The postal code format is not valid for the selected country." |
+| FND-13 | FT-05 | POST /invoices accepts payment details that the page never sends: 5 and 0 monthly installments (and even `abc`) return 201; the page offers only 3, 6, 9 and 12; POST /payment/check also accepts 5 and 0 (found while automating TC-CHK-013, 2026-12-15) | The API rejects a number of installments that is not offered, with 422 |
+| FND-14 | FT-05 | In the billing address step, clearing a required field (for example the city) only disables Continue; no message says which field is required (found while automating TC-CHK-017, 2026-12-15) | A message names the missing field |
 
 ### 10.2 Observations
 
@@ -153,10 +156,12 @@ Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 
 | OBS-02 | FT-03 | After a search, the search box does not keep the keyword; the page shows "Searched for: ..." instead. |
 | OBS-03 | FT-03 | After a search with special characters, the X button clears the box but the list does not return to the default list. |
 | OBS-04 | FT-04, FT-05 | After typing a new quantity in the cart without pressing Enter, the line total changes but the cart total does not. The final invoice shows the new quantity. The checkout has no step to review the total before the order is placed, and an order cannot be cancelled after it is placed. |
+| OBS-05 | FT-04, FT-05 | Every order reduces the stock. A product that sells out has a disabled quantity field and Add to cart. Automated tests pick a product that is in stock instead of a fixed one. |
+| OBS-06 | FT-05 | The billing form is filled with the address from the customer profile a moment after it opens, which can replace what was typed (house number lost, Continue disabled). An order placed less than about a second after the payment check is sent with the profile address and refused with 422; after one second it is sent with the typed address. |
 
 ### 10.3 Items to verify again
 
-- Reproduce FND-01 to FND-12 in a fresh browser session and note the date.
+- Reproduce FND-01 to FND-14 in a fresh browser session and note the date.
 - FND-03: find the real upper age limit (the source code suggests the limits may be added together).
 - FND-11: check whether a new tab is enough to clear the guest checkout data, or whether the whole browser must be closed.
 - Whether Bank transfer, Credit card and Gift card orders are saved correctly in Invoices when no guest checkout was started.

@@ -61,6 +61,20 @@ export class ProductsApi {
     return (await response.json()) as Page<Product>;
   }
 
+  /** The products on the first page that can be ordered. */
+  async inStock(): Promise<Product[]> {
+    return (await this.list()).data.filter((item) => item.in_stock);
+  }
+
+  /** The first product on the first page that can be ordered. Orders use up the stock, so tests must not rely on a fixed product. */
+  async firstInStock(): Promise<Product> {
+    const product = (await this.list()).data.find((item) => item.in_stock);
+    if (!product) {
+      throw new Error('No product in stock on the first page');
+    }
+    return product;
+  }
+
   async getById(id: string): Promise<Product> {
     const response = await this.client.get(`/products/${id}`);
     if (!response.ok()) {
