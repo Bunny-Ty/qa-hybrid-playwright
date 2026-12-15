@@ -6,7 +6,7 @@
 | Story | PROJECT-37 |
 | Application under test | Toolshop 5.0 (sprint5), running locally with Docker |
 | Status | Draft |
-| Last updated | 2026-12-13 |
+| Last updated | 2026-12-15 |
 
 ## 1. Introduction
 
@@ -138,7 +138,7 @@ Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 
 | FND-04 | FT-01 | Postal code `902` is accepted for country US and shown in the profile | A US postal code has 5 digits |
 | FND-05 | FT-01 | A date of birth exactly 18 years ago (2008-12-11 on 2026-12-11) is rejected with "Customer must be 18 years old." | A customer who is 18 today can register |
 | FND-06 | FT-03 | Searching for special characters (for example `!!`) gives no response: no result list, no "0 products" message, and the list does not change | A clear result or a "no products found" message |
-| FND-07 | FT-03 | On page 5, after a filter or sort change, clicking page 1 moves the pagination to page 1 but the list stays unchanged until page 5 is clicked again | The list always matches the selected page |
+| FND-07 | FT-03 | On page 5, after a sort change, the list returns to page 1 but the pagination still marks page 5 as selected (confirmed for the sort change on 2026-12-15; a filter change was not checked) | The pagination marks the page that the list shows |
 | FND-08 | FT-04 | Adding 99 items, then one more from the product page, makes the cart 100 with no message; the product page limits the quantity to 99 | The limit of 99 holds on every path |
 | FND-09 | FT-05 | An invalid card holder name (`Test123`) shows an empty error box | The box explains what is wrong |
 | FND-10 | FT-05 | A 17-character gift card number is accepted and the payment succeeds; a 15-character number is rejected | Exactly 16 characters are required |

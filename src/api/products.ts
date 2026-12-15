@@ -20,6 +20,12 @@ export type Page<T> = {
   total: number;
 };
 
+/** A product list request: the path and the query criteria that the UI sent. */
+export type ProductsRequest = {
+  path: string;
+  params: Record<string, string>;
+};
+
 type Params = Record<string, string | number | boolean>;
 
 /**
@@ -42,6 +48,15 @@ export class ProductsApi {
     const response = await this.client.get('/products/search', { q: query });
     if (!response.ok()) {
       throw new Error(`GET /products/search failed with status ${response.status()}`);
+    }
+    return (await response.json()) as Page<Product>;
+  }
+
+  /** Repeats a request that the UI sent (the UI sends QUERY with a JSON body) as a GET with the same criteria. */
+  async listFrom(request: ProductsRequest): Promise<Page<Product>> {
+    const response = await this.client.get(request.path, request.params);
+    if (!response.ok()) {
+      throw new Error(`GET ${request.path} failed with status ${response.status()}`);
     }
     return (await response.json()) as Page<Product>;
   }
