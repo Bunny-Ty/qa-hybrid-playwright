@@ -33,6 +33,11 @@ jobs:
           ref: d397d9c627691b186497e218436934c196288059
           path: toolshop
 
+      # The published web and cron images are arm64 only.
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
       - name: Start Toolshop
         run: $DC up -d
 
@@ -63,7 +68,7 @@ jobs:
           path: playwright-report/
 
       - name: Package report for Pages
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('playwright-report/index.html') != '' }}
         uses: actions/upload-pages-artifact@v5
         with:
           path: playwright-report/
