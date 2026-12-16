@@ -77,7 +77,7 @@ Expected results come from the user stories in the application repository, the S
 
 | Class | ID | Meaning |
 | --- | --- | --- |
-| Defect candidate | FND-nn | Possible bug, not yet confirmed |
+| Defect candidate | FND-nn | Possible bug, not yet confirmed. FND-01 to FND-14 are now confirmed bugs (Section 10.1) |
 | Observation | OBS-nn | Notable behavior, probably intended |
 | Confirmed bug | BUG-<area>-nnn | Reproduced in a fresh session and different from a stated expected result |
 
@@ -85,9 +85,8 @@ Defect candidates are automated like any other case. The test checks the expecte
 
 | Severity | Meaning |
 | --- | --- |
-| High | Blocks a main flow |
-| Medium | Wrong behavior, but a workaround exists |
-| Low | Cosmetic or minor inconsistency |
+| Major | A customer cannot do something that is allowed, can do something that a limit forbids, or an order or payment is wrong or lost |
+| Minor | A wrong format is accepted, a message is wrong or missing, or the display is inconsistent |
 
 ## 6. Test Environment
 
@@ -129,24 +128,26 @@ Exit: all planned High priority cases are executed, every failure is classified,
 
 Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 checks in five groups: registration, login, product search, cart, checkout). Expected results come from the validation rules in the application source and the Swagger documentation. Defect candidates are not confirmed yet: each one is reproduced in a fresh browser session before a bug report is written.
 
-### 10.1 Defect candidates (possible bugs, to be confirmed)
+### 10.1 Confirmed bugs
 
-| ID | Feature | Observed behavior | Expected |
-| --- | --- | --- | --- |
-| FND-01 | FT-01 | Password shorter than 8 characters shows "Password must be minimal 6 characters long." | The message matches the rule (at least 8 characters) |
-| FND-02 | FT-01 | Passwords `abcdefgh` and `Abcdefg1` show "Password can not include invalid characters." although they contain no invalid character | The message names the missing requirement (uppercase, number or symbol) |
-| FND-03 | FT-01 | A customer born on 1949-12-05 (77 years old) can register; 1930-01-01 (96 years old) is rejected | Customers older than 75 are rejected |
-| FND-04 | FT-01 | Postal code `902` is accepted for country US and shown in the profile | A US postal code has 5 digits |
-| FND-05 | FT-01 | A date of birth exactly 18 years ago (2008-12-11 on 2026-12-11) is rejected with "Customer must be 18 years old." | A customer who is 18 today can register |
-| FND-06 | FT-03 | Searching for special characters (for example `!!`) gives no response: no result list, no "0 products" message, and the list does not change | A clear result or a "no products found" message |
-| FND-07 | FT-03 | On page 5, after a sort change, the list returns to page 1 but the pagination still marks page 5 as selected (confirmed for the sort change on 2026-12-15; a filter change was not checked) | The pagination marks the page that the list shows |
-| FND-08 | FT-04 | Adding 99 items, then one more from the product page, makes the cart 100 with no message; the product page limits the quantity to 99 | The limit of 99 holds on every path |
-| FND-09 | FT-05 | An invalid card holder name (`Test123`) disables Confirm and shows an empty red error box | The box explains what is wrong |
-| FND-10 | FT-05 | The page cuts a 17-character gift card number to 16 and the payment succeeds; a 15-character number is rejected; the API rejects 17 characters with 422 | Exactly 16 characters are required, so 17 characters are rejected instead of cut |
-| FND-11 | FT-05 | After a guest checkout in the same browser session, an order placed by a logged-in customer is sent as a guest order (POST guest) and is missing from Invoices (INV-2026000019). Session storage still holds `guestCheckout`. After closing and reopening the browser, the order appears in Invoices (INV-2026000020) | An order from a logged-in customer is saved to the customer's account |
-| FND-12 | FT-01 | The API accepts a postal code in the wrong format for the country: POST /users/register with country NL and postal code `1011` returns 201 (found while automating TC-REG-020, 2026-12-14) | The API rejects it with 422 and the message "The postal code format is not valid for the selected country." |
-| FND-13 | FT-05 | POST /invoices accepts payment details that the page never sends: 5 and 0 monthly installments (and even `abc`) return 201; the page offers only 3, 6, 9 and 12; POST /payment/check also accepts 5 and 0 (found while automating TC-CHK-013, 2026-12-15) | The API rejects a number of installments that is not offered, with 422 |
-| FND-14 | FT-05 | In the billing address step, clearing a required field (for example the city) only disables Continue; no message says which field is required (found while automating TC-CHK-017, 2026-12-15) | A message names the missing field |
+All 14 defect candidates were reproduced on 2026-12-16. Each has a report in docs/bug-reports.
+
+| Bug report | Former ID | Feature | Observed behavior | Expected |
+| --- | --- | --- | --- | --- |
+| [BUG-REG-001](../bug-reports/BUG-REG-001.md) | FND-01 | FT-01 | Password shorter than 8 characters shows "Password must be minimal 6 characters long." | The message matches the rule (at least 8 characters) |
+| [BUG-REG-002](../bug-reports/BUG-REG-002.md) | FND-02 | FT-01 | Passwords `abcdefgh` and `Abcdefg1` show "Password can not include invalid characters." although they contain no invalid character | The message names the missing requirement (uppercase, number or symbol) |
+| [BUG-REG-003](../bug-reports/BUG-REG-003.md) | FND-03 | FT-01 | A customer older than 75 can register. The real limit is 93: born 1933-01-01 is rejected, 1934-01-01 is accepted | Customers older than 75 are rejected |
+| [BUG-REG-004](../bug-reports/BUG-REG-004.md) | FND-04 | FT-01 | Postal code `902` is accepted for country US and shown in the profile | A US postal code has 5 digits |
+| [BUG-REG-005](../bug-reports/BUG-REG-005.md) | FND-05 | FT-01 | A date of birth exactly 18 years ago (2008-12-11 on 2026-12-11) is rejected with "Customer must be 18 years old." | A customer who is 18 today can register |
+| [BUG-PROD-001](../bug-reports/BUG-PROD-001.md) | FND-06 | FT-03 | A search shorter than 3 characters (`ha`, `!!`) sends no request and shows no message; the list does not change | A clear result or a "no products found" message |
+| [BUG-PROD-002](../bug-reports/BUG-PROD-002.md) | FND-07 | FT-03 | On page 5, after a sort change, the list returns to page 1 but the pagination still marks page 5 as selected (confirmed for the sort change on 2026-12-15; a filter change was not checked) | The pagination marks the page that the list shows |
+| [BUG-CART-001](../bug-reports/BUG-CART-001.md) | FND-08 | FT-04 | Adding 99 items, then one more from the product page, makes the cart 100 with no message; the product page limits the quantity to 99 | The limit of 99 holds on every path |
+| [BUG-CHK-001](../bug-reports/BUG-CHK-001.md) | FND-09 | FT-05 | An invalid card holder name (`Test123`) disables Confirm and shows an empty red error box | The box explains what is wrong |
+| [BUG-CHK-002](../bug-reports/BUG-CHK-002.md) | FND-10 | FT-05 | The page cuts a 17-character gift card number to 16 and the payment succeeds; a 15-character number is rejected; the API rejects 17 characters with 422 | Exactly 16 characters are required, so 17 characters are rejected instead of cut |
+| [BUG-CHK-003](../bug-reports/BUG-CHK-003.md) | FND-11 | FT-05 | After a guest order, the next order placed by a signed-in customer in the same tab is missing from Invoices. An order from a new tab is listed | An order from a logged-in customer is saved to the customer's account |
+| [BUG-REG-006](../bug-reports/BUG-REG-006.md) | FND-12 | FT-01 | The API accepts a postal code in the wrong format for the country: POST /users/register with country NL and postal code `1011` returns 201 (found while automating TC-REG-020, 2026-12-14) | The API rejects it with 422 and the message "The postal code format is not valid for the selected country." |
+| [BUG-CHK-004](../bug-reports/BUG-CHK-004.md) | FND-13 | FT-05 | POST /invoices accepts payment details that the page never sends: 5 and 0 monthly installments (and even `abc`) return 201; the page offers only 3, 6, 9 and 12; POST /payment/check also accepts 5 and 0 (found while automating TC-CHK-013, 2026-12-15) | The API rejects a number of installments that is not offered, with 422 |
+| [BUG-CHK-005](../bug-reports/BUG-CHK-005.md) | FND-14 | FT-05 | In the billing address step, clearing a required field (for example the city) only disables Continue; no message says which field is required (found while automating TC-CHK-017, 2026-12-15) | A message names the missing field |
 
 ### 10.2 Observations
 
@@ -161,7 +162,4 @@ Source: exploratory session on the local Toolshop, 2026-12-11 to 2026-12-12 (64 
 
 ### 10.3 Items to verify again
 
-- Reproduce FND-01 to FND-14 in a fresh browser session and note the date.
-- FND-03: find the real upper age limit (the source code suggests the limits may be added together).
-- FND-11: check whether a new tab is enough to clear the guest checkout data, or whether the whole browser must be closed.
 - Whether Bank transfer, Credit card and Gift card orders are saved correctly in Invoices when no guest checkout was started.

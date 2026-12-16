@@ -54,13 +54,13 @@ test.describe('Product search, filter and sort', () => {
     await expect(productsPage.names).toHaveText(lowerNames);
   });
 
-  test('TC-PROD-005: A search with special characters gives a clear result', { tag: '@regression' }, async ({ page, products }) => {
-    knownDefect('FND-06', 'a search for special characters keeps the previous list and shows no message');
+  test('TC-PROD-005: A search shorter than 3 characters gives a clear result', { tag: '@regression' }, async ({ page, products }) => {
+    knownDefect('BUG-PROD-001', 'a search shorter than 3 characters sends no request and shows no message');
     const productsPage = new ProductsPage(page);
     await productsPage.open();
 
-    await productsPage.searchWithoutWaiting('!!');
-    const expected = await products.search('!!');
+    await productsPage.searchWithoutWaiting('ha');
+    const expected = await products.search('ha');
 
     if (expected.data.length === 0) {
       await expect(productsPage.noResults).toBeVisible();
@@ -148,7 +148,7 @@ test.describe('Product search, filter and sort', () => {
   });
 
   test('TC-PROD-013: After a new sort the pagination matches the list', { tag: '@regression' }, async ({ page, products }) => {
-    knownDefect('FND-07', 'after changing the sort on page 5 the list returns to page 1 but the pagination still marks page 5');
+    knownDefect('BUG-PROD-002', 'after changing the sort on page 5 the list returns to page 1 but the pagination still marks page 5');
     const productsPage = new ProductsPage(page);
     await productsPage.open();
     await productsPage.goToPage(5);

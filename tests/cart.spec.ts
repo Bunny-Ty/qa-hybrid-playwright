@@ -189,7 +189,7 @@ test.describe('Cart', () => {
   });
 
   test('TC-CART-012: The limit of 99 also applies when adding from the product page', { tag: '@regression' }, async ({ page, products, carts }) => {
-    knownDefect('FND-08', 'one more item added to 99 items makes the cart 100 with no message');
+    knownDefect('BUG-CART-001', 'one more item added to 99 items makes the cart 100 with no message');
     const product = await products.firstInStock();
     const productPage = new ProductDetailPage(page);
     await productPage.open(product.id);

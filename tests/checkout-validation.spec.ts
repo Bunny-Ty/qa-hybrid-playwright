@@ -42,7 +42,7 @@
     }
 
     test('TC-CHK-010: A card holder name with digits is rejected with a message', { tag: '@regression' }, async ({ page, customer, products }) => {
-        knownDefect('FND-09', 'A card holder name with digits disables Confirm but the red box stays empty');
+        knownDefect('BUG-CHK-001', 'A card holder name with digits disables Confirm but the red box stays empty');
         const product = await products.firstInStock();
         const checkout = await openPaymentStep(page, customer.email, customer.password, product.id);
 
@@ -53,7 +53,7 @@
     });
 
     test('TC-CHK-012: A gift card number with 17 characters is rejected', { tag: '@regression' }, async ({ page, customer, products }) => {
-        knownDefect('FND-10', 'The page cuts a 17 character gift card number to 16 and accepts it');
+        knownDefect('BUG-CHK-002', 'The page cuts a 17 character gift card number to 16 and accepts it');
         const product = await products.firstInStock();
         const checkout = await openPaymentStep(page, customer.email, customer.password, product.id);
 
@@ -63,7 +63,7 @@
     });
 
     test('TC-CHK-017: A missing required address field is explained', { tag: '@regression' }, async ({ page, customer, products }) => {
-        knownDefect('FND-14', 'Clearing the city only disables Continue, no message says that the field is required');
+        knownDefect('BUG-CHK-005', 'Clearing the city only disables Continue, no message says that the field is required');
         const product = await products.firstInStock();
         await signIn(page, customer.email, customer.password);
         await addToCart(page, product.id);

@@ -63,7 +63,7 @@ test.describe('Registration', () => {
   });
 
   for (const email of ['abc', 'abc@']) {
-    test(`TC-REG-008: An email in a wrong format is rejected (${email})`, { tag: '@regression' }, async ({ page }) => {
+    test(`TC-REG-008: An email in a wrong format is rejected (${email.includes('@') ? 'no domain' : 'no at sign'})`, { tag: '@regression' }, async ({ page }) => {
       const registerPage = new RegisterPage(page);
 
       await registerPage.open();
@@ -76,7 +76,7 @@ test.describe('Registration', () => {
   }
 
   test('TC-REG-009: A password shorter than 8 characters shows the right message', { tag: '@regression' }, async ({ page }) => {
-    knownDefect('FND-01', 'the message says 6 characters instead of 8');
+    knownDefect('BUG-REG-001', 'the message says 6 characters instead of 8');
     const registerPage = new RegisterPage(page);
 
     await registerPage.open();
@@ -88,7 +88,7 @@ test.describe('Registration', () => {
 
   for (const password of ['abcdefgh', 'Abcdefg1']) {
     test(`TC-REG-010: A password missing a requirement shows the missing requirement (${password})`, { tag: '@regression' }, async ({ page }) => {
-      knownDefect('FND-02', 'the message says "invalid characters" instead of naming the missing requirement');
+      knownDefect('BUG-REG-002', 'the message says "invalid characters" instead of naming the missing requirement');
       const registerPage = new RegisterPage(page);
 
       await registerPage.open();
@@ -124,7 +124,7 @@ test.describe('Registration', () => {
   }
 
   test('TC-REG-013: A customer who is exactly 18 today can register', { tag: '@regression' }, async ({ page }) => {
-    knownDefect('FND-05', 'a customer who is exactly 18 is rejected');
+    knownDefect('BUG-REG-005', 'a customer who is exactly 18 is rejected');
     const registerPage = new RegisterPage(page);
 
     await registerPage.open();
@@ -135,7 +135,7 @@ test.describe('Registration', () => {
   });
 
   test('TC-REG-014: A customer older than 75 is rejected', { tag: '@regression' }, async ({ api }) => {
-    knownDefect('FND-03', 'a customer who is 77 years old can register');
+    knownDefect('BUG-REG-003', 'a customer who is 77 years old can register');
 
     const response = await api.post('/users/register', buildCustomer({ dob: dateYearsAgo(77) }));
 
@@ -228,7 +228,7 @@ test.describe('Registration', () => {
   });
 
   test('TC-REG-019: A US postal code with fewer than 5 digits is rejected', { tag: '@regression' }, async ({ page, api }) => {
-    knownDefect('FND-04', 'the US postal code 902 is accepted');
+    knownDefect('BUG-REG-004', 'the US postal code 902 is accepted');
     const registerPage = new RegisterPage(page);
     const shortPostalCode = customerIn({ country: 'US', postal_code: '902' });
 
@@ -241,7 +241,7 @@ test.describe('Registration', () => {
   });
 
     test('TC-REG-020: The postal code format follows the selected country', { tag: '@regression' }, async ({ api }) => {
-    knownDefect('FND-12', 'the API accepts the Dutch postal code 1011, which has the wrong format');
+    knownDefect('BUG-REG-006', 'the API accepts the Dutch postal code 1011, which has the wrong format');
     const valid = await api.post('/users/register', customerIn({ country: 'NL', postal_code: '1011AB' }));
     const invalid = await api.post('/users/register', customerIn({ country: 'NL', postal_code: '1011' }));
 

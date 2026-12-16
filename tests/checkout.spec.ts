@@ -53,7 +53,7 @@ test.describe('Checkout', () => {
   }
 
   test('TC-CHK-013: The API rejects a number of installments that is not allowed', { tag: '@regression' }, async ({ carts, products, addresses, invoices }) => {
-    knownDefect('FND-13', 'POST /invoices accepts 5 installments although the page offers only 3, 6, 9 and 12');
+    knownDefect('BUG-CHK-004', 'POST /invoices accepts 5 installments although the page offers only 3, 6, 9 and 12');
     const product = await products.firstInStock();
     const address = await addresses.lookup('US', '90210', '42');
     const cartId = await carts.create();
@@ -90,7 +90,7 @@ test.describe('Checkout', () => {
   });
 
   test('TC-CHK-016: An order placed after a guest order is listed for the customer', { tag: '@regression' }, async ({ page, customer, products, invoices }) => {
-    knownDefect('FND-11', 'After a guest order, the next order of a logged-in customer is placed as a guest and is missing from the customer invoices');
+    knownDefect('BUG-CHK-003', 'After a guest order, the next order of a logged-in customer is placed as a guest and is missing from the customer invoices');
     const product = await products.firstInStock();
     await addToCart(page, product.id);
     await new CheckoutPage(page).placeOrderAsGuest(`guest-${Date.now()}@example.com`);

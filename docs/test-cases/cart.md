@@ -7,7 +7,7 @@
 | Level | Where the test runs: `UI` (browser only), `API` (HTTP requests only) or `Hybrid` (the cart is checked in the browser and through the API) |
 | Priority | High (main flow), Medium (boundaries and edge cases), Low (cosmetic issues) |
 | Auto | `Yes` = automated with Playwright. `No` = not automated, the reason is given in brackets |
-| FND-nn | Defect candidate: a possible bug found during exploration and not yet confirmed. The test checks the expected behavior, so it is expected to fail while the defect exists. See Section 10 of the test plan |
+| BUG-xxx-nnn | Confirmed defect, reported in docs/bug-reports. The test checks the expected behavior, so it is expected to fail while the defect exists |
 | Feature | Feature ID from the test plan (FT-04 = Shopping cart) |
 
 Expected results come from the validation rules in the application source and from the behavior seen during exploration (2026-12-11).
@@ -36,6 +36,6 @@ Expected results come from the validation rules in the application source and fr
 | TC-CART-009 | A quantity of zero or less is not accepted | UI | Medium | Yes | Product A is in the cart | 1. Open the cart. 2. Enter the quantity `0`, then `-1`, and press Enter. | The quantity does not become 0 or negative | FT-04 |
 | TC-CART-010 | The cart page does not accept more than 99 items of one product | UI | Medium | Yes | Product A is in the cart | 1. Open the cart. 2. Enter the quantity `100` and press Enter. | The quantity is not 100: it is refused or reduced to 99 | FT-04 |
 | TC-CART-011 | The API does not accept more than 99 items of one product | API | Medium | Yes | A cart exists (created through the API) | 1. Add Product A with quantity 100 through the API. | Response 422 and the cart stays unchanged | FT-04 |
-| TC-CART-012 | The limit of 99 also applies when adding from the product page | UI | Medium | Yes (known defect FND-08) | Product A is in stock and the cart is empty | 1. Open the page of Product A, set the quantity to 99 and click Add to cart. 2. Click Add to cart once more. 3. Open the cart. | The quantity stays 99 on the server and in the cart, and a message says that at most 99 can be ordered | FT-04 |
+| TC-CART-012 | The limit of 99 also applies when adding from the product page | UI | Medium | Yes (known defect BUG-CART-001) | Product A is in stock and the cart is empty | 1. Open the page of Product A, set the quantity to 99 and click Add to cart. 2. Click Add to cart once more. 3. Open the cart. | The quantity stays 99 on the server and in the cart, and a message says that at most 99 can be ordered | FT-04 |
 | TC-CART-013 | The cart is kept after the page is reloaded | UI | Medium | Yes | Product A is in the cart | 1. Reload the page. 2. Open the cart. | Product A is still in the cart with the same quantity | FT-04 |
 | TC-CART-014 | The cart total is correct for a larger quantity | Hybrid | Medium | Yes | A cart with Product A, quantity 5, is created through the API | 1. Open the same cart in the browser. 2. Read the line total. | The line total is 5 times the unit price returned by the API | FT-04 |
